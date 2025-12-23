@@ -1,0 +1,127 @@
+services:
+  mysql:
+    image: mysql:latest
+    container_name: mysql_p2p_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_2025
+      MYSQL_USER: p2p_user
+      MYSQL_PASSWORD: p2p_password
+      MYSQL_DATABASE: p2p_messaging
+    ports:
+      - "3306:3306"
+    networks:
+      - p2p_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql_init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  rabbitmq:
+    image: rabbitmq:latest
+    container_name: rabbitmq_server
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - p2p_network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  peer1:
+    build:
+      context: ./peer
+      dockerfile: dockerfile
+    container_name: peer1
+    environment:
+      PEER_NAME: Peer1
+      PEER_ID: peer1
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+      EXCHANGE_NAME: p2p_message
+      FLASK_PORT: 5001
+      ENCRYPTION_KEY: p2p_messaging_default_secret_key_2025
+      SALT: p2p_messaging_salt_16bytes!!
+      MYSQL_USER: p2p_user
+      MYSQL_PASS: p2p_password
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: p2p_messaging
+    ports:
+      - "5001:5001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - p2p_network
+    volumes:
+      - ./peer:/app
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+
+  peer2:
+    build:
+      context: ./peer
+      dockerfile: dockerfile
+    container_name: peer2
+    environment:
+      PEER_NAME: Peer2
+      PEER_ID: peer2
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+      EXCHANGE_NAME: p2p_message
+      FLASK_PORT: 5002
+      ENCRYPTION_KEY: p2p_messaging_default_secret_key_2025
+      SALT: p2p_messaging_salt_16bytes!!
+      MYSQL_USER: p2p_user
+      MYSQL_PASS: p2p_password
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: p2p_messaging
+    ports:
+      - "5002:5002"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - p2p_network
+    volumes:
+      - ./peer:/app
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+
+
+networks:
+  p2p_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
