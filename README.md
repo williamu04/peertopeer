@@ -368,21 +368,6 @@ P2P Messaging System menggunakan **Fernet Symmetric Encryption** untuk keamanan:
 - Broker hanya bertindak sebagai **relay** untuk meneruskan pesan terenkripsi
 - Pesan otomatis dihapus setelah diterima consumer
 
-### Production Security Checklist
-
-- [ ] Ganti `ENCRYPTION_KEY` dengan secret yang kuat dan random
-- [ ] Ubah MySQL root password dan credentials
-- [ ] Ubah RabbitMQ default credentials
-- [ ] Aktifkan TLS/SSL untuk RabbitMQ AMQP connections
-- [ ] Aktifkan HTTPS untuk Flask applications
-- [ ] Implementasi API authentication (JWT/OAuth)
-- [ ] Setup network policies untuk restrict inter-service communication
-- [ ] Aktifkan Docker secrets management
-- [ ] Setup comprehensive logging dan monitoring
-- [ ] Regular security updates untuk dependencies
-
----
-
 ## SocketIO Events
 
 ### Client to Server Events
@@ -644,7 +629,7 @@ Kontribusi sangat diterima! Silakan:
 
 ## Lisensi
 
-Proyek ini dibuat untuk keperluan pembelajaran dan riset tentang sistem terdistribusi.
+Proyek ini dibuat untuk keperluan tugas akhir sistem terdistribusi.
 
 ---
 
