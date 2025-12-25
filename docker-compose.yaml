@@ -54,7 +54,6 @@ services:
       EXCHANGE_NAME: p2p_message
       FLASK_PORT: 5001
       ENCRYPTION_KEY: p2p_messaging_default_secret_key_2025
-      SALT: p2p_messaging_salt_16bytes!!
       MYSQL_USER: p2p_user
       MYSQL_PASS: p2p_password
       MYSQL_HOST: mysql
@@ -92,7 +91,6 @@ services:
       EXCHANGE_NAME: p2p_message
       FLASK_PORT: 5002
       ENCRYPTION_KEY: p2p_messaging_default_secret_key_2025
-      SALT: p2p_messaging_salt_16bytes!!
       MYSQL_USER: p2p_user
       MYSQL_PASS: p2p_password
       MYSQL_HOST: mysql

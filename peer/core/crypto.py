@@ -35,14 +35,13 @@ class CryptographyManager:
         Returns:
             Fernet: Fernet cipher object for encryption/decryption
         """
-        # Use a fixed salt (in production, consider using environment-specific salt)
-        salt = b'p2p_messaging_salt_16bytes!!'[:16]
+        salt = os.urandom(16)
 
         kdf = PBKDF2HMAC(
             algorithm=hashes.SHA256(),
             length=32,
             salt=salt,
-            iterations=480000,  # OWASP recommended minimum
+            iterations=480000,  
             backend=default_backend()
         )
 
@@ -60,11 +59,11 @@ class CryptographyManager:
             str: Base64-encoded encrypted message
         """
         try:
-            # Convert dict to JSON string
+            
             json_str = json.dumps(message)
-            # Encrypt the JSON string
+            
             encrypted_bytes = self.cipher.encrypt(json_str.encode('utf-8'))
-            # Return as base64 string for easy transmission
+            
             return base64.b64encode(encrypted_bytes).decode('utf-8')
         except Exception as e:
             print(f"Encryption error: {e}")
@@ -81,11 +80,11 @@ class CryptographyManager:
             dict: Decrypted message dictionary
         """
         try:
-            # Decode from base64
+            
             encrypted_bytes = base64.b64decode(encrypted_message.encode('utf-8'))
-            # Decrypt the message
+            
             decrypted_bytes = self.cipher.decrypt(encrypted_bytes)
-            # Parse JSON back to dictionary
+            
             return json.loads(decrypted_bytes.decode('utf-8'))
         except Exception as e:
             print(f"Decryption error: {e}")

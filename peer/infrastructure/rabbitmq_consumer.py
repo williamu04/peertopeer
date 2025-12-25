@@ -7,14 +7,12 @@ import time
 from threading import Thread
 from config.settings import (
     PEER_NAME, PEER_ID, RABBITMQ_HOST, RABBITMQ_PORT, RABBITMQ_USER, RABBITMQ_PASS,
-    RABBITMQ_EXCHANGE, RABBITMQ_EXCHANGE_TYPE, RABBITMQ_HEARTBEAT, RABBITMQ_BLOCKED_TIMEOUT,
-    MAX_RABBITMQ_RETRIES, RABBITMQ_RETRY_DELAY
+    RABBITMQ_EXCHANGE, RABBITMQ_EXCHANGE_TYPE, RABBITMQ_HEARTBEAT, RABBITMQ_BLOCKED_TIMEOUT, RABBITMQ_RETRY_DELAY
 )
 from core.crypto import CryptographyManager
 from database.operations import add_message, add_message_log, add_connection_log
 from infrastructure.rabbitmq_publisher import create_publisher_connection, publisher_lock
 
-# Global consumer connection
 connection = None
 consumer_channel = None
 
@@ -74,9 +72,8 @@ def consume_messages(crypto_manager: CryptographyManager, socketio, app):
     global consumer_channel
     with app.app_context():
         try:
-            def callback(ch, method, properties, body):
+            def callback(ch, method, body):
                 try:
-                    # Decrypt message
                     try:
                         encrypted_payload = body.decode('utf-8')
                         message_data = crypto_manager.decrypt_message(encrypted_payload)
@@ -86,7 +83,6 @@ def consume_messages(crypto_manager: CryptographyManager, socketio, app):
                         ch.basic_nack(delivery_tag=method.delivery_tag)
                         return
 
-                    # Only store messages from OTHER peers
                     if message_data['sender_id'] != PEER_ID:
                         try:
                             db_message = add_message(
@@ -100,7 +96,6 @@ def consume_messages(crypto_manager: CryptographyManager, socketio, app):
                                 add_message_log(PEER_ID, 'receive', 'success', db_message.id)
                                 print(f"[{PEER_NAME}] Received & stored: {message_data['text'][:50]}... from {message_data['sender_name']}")
 
-                                # Emit to connected clients
                                 socketio.emit('new_message', {
                                     'sender_id': message_data['sender_id'],
                                     'sender_name': message_data['sender_name'],
@@ -149,11 +144,9 @@ def start_consumer_thread(crypto_manager: CryptographyManager, socketio, app):
                     time.sleep(RABBITMQ_RETRY_DELAY)
                     continue
 
-                # Ensure publisher is ready
                 with publisher_lock:
                     if not create_publisher_connection(app):
-                        pass  # Will retry on next iteration
-
+                        pass  
                 consume_messages(crypto_manager, socketio, app)
 
             except Exception as e:

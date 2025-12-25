@@ -6,7 +6,6 @@ import time
 from flask import Flask, render_template, request
 from flask_socketio import SocketIO
 
-# Import configurations
 from config.settings import (
     SECRET_KEY, FLASK_PORT, PEER_NAME, PEER_ID,
     SQLALCHEMY_DATABASE_URI, SQLALCHEMY_TRACK_MODIFICATIONS, SQLALCHEMY_ENGINE_OPTIONS,
@@ -14,19 +13,15 @@ from config.settings import (
     MAX_DB_RETRIES, DB_RETRY_DELAY, MAX_RABBITMQ_RETRIES, RABBITMQ_RETRY_DELAY
 )
 
-# Import database layer
 from database.models import db
 from database.operations import init_db
 
-# Import core modules
 from core.crypto import get_crypto_manager
 
-# Import infrastructure
 from infrastructure.rabbitmq_consumer import start_consumer_thread
 from infrastructure.rabbitmq_publisher import create_publisher_connection, close_publisher
 from infrastructure.socketio_handlers import register_socketio_handlers
 
-# ===== FLASK AND SOCKETIO INITIALIZATION =====
 app = Flask(__name__)
 app.config['SECRET_KEY'] = SECRET_KEY
 app.config['SQLALCHEMY_DATABASE_URI'] = SQLALCHEMY_DATABASE_URI
@@ -40,32 +35,26 @@ socketio = SocketIO(
     ping_interval=SOCKETIO_PING_INTERVAL
 )
 
-# Initialize database with app
 db.init_app(app)
 
-# Initialize crypto manager
 crypto_manager = get_crypto_manager(ENCRYPTION_KEY)
 
 
-# ===== ROUTES =====
 @app.route('/')
 def index():
     """Serve the main application page"""
     return render_template('index.html', peer_name=PEER_NAME, peer_id=PEER_ID)
 
 
-# ===== SOCKETIO EVENT REGISTRATION =====
 register_socketio_handlers(socketio, crypto_manager)
 
 
-# ===== APPLICATION STARTUP =====
 def initialize_application():
     """
     Initialize database and RabbitMQ connections on startup.
     Includes retry logic for resilience.
     """
     
-    # Initialize Database
     print(f"\n{'='*60}")
     print(f"[{PEER_NAME}] Initializing P2P Messaging Application")
     print(f"{'='*60}\n")
@@ -85,7 +74,6 @@ def initialize_application():
                 print(f"[{PEER_NAME}] Failed to connect to database after {MAX_DB_RETRIES} attempts")
                 raise
 
-    # Initialize RabbitMQ Publisher
     rabbitmq_retry_count = 0
     while rabbitmq_retry_count < MAX_RABBITMQ_RETRIES:
         if create_publisher_connection(app):
@@ -94,14 +82,12 @@ def initialize_application():
         print(f"[{PEER_NAME}] Retrying RabbitMQ publisher connection ({rabbitmq_retry_count}/{MAX_RABBITMQ_RETRIES})...")
         time.sleep(RABBITMQ_RETRY_DELAY)
 
-    # Start RabbitMQ Consumer Thread
     start_consumer_thread(crypto_manager, socketio, app)
     
     print(f"\n[{PEER_NAME}] Application ready on http://0.0.0.0:{FLASK_PORT}")
     print(f"[{PEER_NAME}] Waiting for connections...\n")
 
 
-# ===== CLEANUP =====
 def shutdown_application():
     """Clean shutdown of resources"""
     print(f"\n[{PEER_NAME}] Shutting down application...")
@@ -109,12 +95,10 @@ def shutdown_application():
     print(f"[{PEER_NAME}] Application closed gracefully")
 
 
-# ===== ENTRY POINT =====
 if __name__ == '__main__':
     try:
         initialize_application()
         
-        # Run SocketIO server
         socketio.run(
             app,
             host='0.0.0.0',

@@ -19,7 +19,6 @@ def register_socketio_handlers(socketio, crypto_manager: CryptographyManager):
         crypto_manager: CryptographyManager instance
     """
 
-    # Track connected clients
     connected_clients = {}
 
     @socketio.on('connect')
@@ -78,7 +77,6 @@ def register_socketio_handlers(socketio, crypto_manager: CryptographyManager):
                 emit('error', {'message': 'Message cannot be empty'})
                 return
 
-            # Prepare message data
             message_data = {
                 'sender_id': PEER_ID,
                 'sender_name': PEER_NAME,
@@ -87,7 +85,6 @@ def register_socketio_handlers(socketio, crypto_manager: CryptographyManager):
                 'encrypted': True
             }
 
-            # Encrypt message
             try:
                 encrypted_payload = crypto_manager.encrypt_message(message_data)
             except Exception as encrypt_err:
@@ -96,9 +93,7 @@ def register_socketio_handlers(socketio, crypto_manager: CryptographyManager):
                 emit('error', {'message': f'Encryption failed: {str(encrypt_err)}'})
                 return
 
-            # Message will be stored when received from RabbitMQ consumer
             
-            # Publish to RabbitMQ
             success = publish_with_retry(
                 'p2p_messages',
                 encrypted_payload.encode('utf-8'),
@@ -112,17 +107,14 @@ def register_socketio_handlers(socketio, crypto_manager: CryptographyManager):
                 emit('error', {'message': 'RabbitMQ publish failed'})
                 return
 
-            # Log success
             add_message_log(PEER_ID, 'send', 'success')
             print(f"[{PEER_NAME}] Sent encrypted message: {text[:50]}...")
 
-            # Emit success response
             emit('message_sent', {
                 'success': True,
                 'timestamp': message_data['timestamp']
             })
 
-            # Broadcast to all clients
             socketio.emit('new_message', {
                 'sender_id': message_data['sender_id'],
                 'sender_name': message_data['sender_name'],

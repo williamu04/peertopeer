@@ -18,7 +18,7 @@ class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     sender_id = db.Column(db.String(50), nullable=False, index=True)
     sender_name = db.Column(db.String(100), nullable=False)
-    recipient_id = db.Column(db.String(50), nullable=True, index=True)  # None = broadcast
+    recipient_id = db.Column(db.String(50), nullable=True, index=True)  
     text = db.Column(db.Text, nullable=False)
     encrypted = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.now, index=True)
@@ -51,9 +51,9 @@ class MessageLog(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     message_id = db.Column(db.Integer, db.ForeignKey('messages.id'), nullable=True)
     peer_id = db.Column(db.String(50), nullable=False)
-    operation = db.Column(db.String(50), nullable=False)  # 'send', 'receive', 'encrypt', 'decrypt'
-    status = db.Column(db.String(20), default='success')  # 'success', 'failure', 'pending'
-    details = db.Column(db.Text, nullable=True)  # Error details if failed
+    operation = db.Column(db.String(50), nullable=False)  
+    status = db.Column(db.String(20), default='success')  
+    details = db.Column(db.Text, nullable=True)  
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.now, index=True)
 
     def to_dict(self):
@@ -81,8 +81,8 @@ class ConnectionLog(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     peer_id = db.Column(db.String(50), nullable=False, index=True)
     peer_name = db.Column(db.String(100), nullable=False)
-    event_type = db.Column(db.String(50), nullable=False)  # 'connect', 'disconnect', 'heartbeat'
-    status = db.Column(db.String(20), default='online')  # 'online', 'offline', 'reconnecting'
+    event_type = db.Column(db.String(50), nullable=False)  
+    status = db.Column(db.String(20), default='online')  
     ip_address = db.Column(db.String(50), nullable=True)
     message_count = db.Column(db.Integer, default=0)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.now, index=True)

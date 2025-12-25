@@ -10,7 +10,6 @@ from config.settings import (
     RABBITMQ_EXCHANGE, RABBITMQ_EXCHANGE_TYPE, RABBITMQ_HEARTBEAT, RABBITMQ_BLOCKED_TIMEOUT
 )
 
-# Global publisher connection and lock
 publisher_connection = None
 publisher_channel = None
 publisher_lock = Lock()
